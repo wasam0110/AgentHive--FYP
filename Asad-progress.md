@@ -20,8 +20,8 @@ Statuses: Not started → In progress → Standalone verified → Integration pe
 | W04-B | 2026-11-19 | Define waiting/error/loading and approval-confirmation behavior | Standalone verified | 2026-11-19 | Defined waiting, error, loading states and version-bound approval confirmation behavior in `docs/frontend-W04-plan.md`. | Use shared contracts; review with Wasam |
 | W05-A | 2026-11-23 | Specify API client contract and frontend acceptance cases | Standalone verified | 2026-11-24 | `docs/frontend-W05-api-client.md` records current REST/auth/CSRF/idempotency/error behavior and W5-A01–A11 acceptance cases; no frontend client or browser run | Contract uses current backend shapes; implementation remains future work |
 | W05-B | 2026-11-26 | Review mock events for each supported demo journey | Standalone verified | 2026-11-24 | `examples/frontend/demo-journeys.json` covers PRD scenarios; fixture checks pass. Mixed-language clarification is explicitly target-only because current demo intake does not persist clarification | Ask Wasam to define persisted clarification/follow-up behavior before claiming this journey integrated |
-| W06-A | 2026-11-30 | Review Chapter 4 interface requirements; light mids session | Not started | — | — | Use shared contracts; record live handoff when applicable |
-| W06-B | 2026-12-03 | Check accessible labels and Urdu layout requirements; light session | Not started | — | — | Use shared contracts; record live handoff when applicable |
+| W06-A | 2026-11-30 | Review Chapter 4 interface requirements; light mids session | Standalone verified | 2026-12-01 | Reviewed Chapter 4 against the PRD and W04/W05 contracts; recorded the scope and limits in `docs/frontend-W06-accessibility.md` and Chapter 4. Documentation checks only; no implementation or meeting attendance claimed. | Human review pending; frontend integration remains future work |
+| W06-B | 2026-12-03 | Check accessible labels and Urdu layout requirements; light session | Standalone verified | 2026-12-01 | Added accessible-name, labels, keyboard/focus, status, responsive, Urdu RTL, Roman Urdu LTR, and mixed-direction acceptance checks in `docs/frontend-W06-accessibility.md`; no rendered UI or screen-reader check claimed. | Apply and test these requirements when frontend screens exist; contrast target and human review pending |
 | W07-A | 2026-12-07 | Review screen flow and sample API data; light mids session | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W07-B | 2026-12-10 | Resolve documented contract questions and small overview defects | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W08-A | 2026-12-14 | Finalize configurable labels, currency/timezone and capability-aware mock screens | Not started | — | — | Use shared contracts; record live handoff when applicable |
@@ -88,6 +88,16 @@ Append entries rather than overwriting prior evidence:
 - Mocked versus live: all UI journey interactions are synthetic fixtures; no frontend source, browser test, or live user journey is claimed. Support-plus-quote and rejection/expiry use currently implemented API behavior. The mixed-language clarification scenario is target-only because deterministic demo intake does not persist a clarification question/state.
 - W05 outcome and limits: API contract and acceptance cases are standalone design artifacts. The API route shapes are based on current backend source. No frontend integration or runtime clarification behavior was added.
 - Next handoff: Wasam to define/persist clarification state and follow-up semantics before this journey can be tested end to end. Human review remains pending.
+- Reviewer and review date: pending.
+
+### 2026-12-01 - W06 interface and accessibility requirements review
+
+- Implemented or reviewed: compared Chapter 4 and the W04/W05 interface contracts against the PRD; documented accessible-control, keyboard/focus, state-label, responsive, Urdu RTL, Roman Urdu LTR, and mixed-direction acceptance requirements.
+- Files: `docs/frontend-W06-accessibility.md`, `docs/report/04-planning-and-requirements.md`, and this progress record.
+- Commands run and observed results: `git diff --check` passed; configured-venv assertions for the W06 checklist content, Chapter 4 link, and progress entries passed.
+- Mocked dependencies versus real integrations: documentation review only; no frontend source, browser, screen-reader, or live API checks.
+- W06 outcome and limits: the interface requirements and future verification checklist are recorded. No UI accessibility, Urdu rendering, meeting attendance, or human review is claimed.
+- Next handoff: apply the checklist once frontend screens exist; agree a numeric contrast target and obtain human review.
 - Reviewer and review date: pending.
 
 ### 2026-11-17 - W03 overview route test candidate

@@ -53,6 +53,20 @@ synthetic acceptance journeys are documented in
 remain design/test fixtures, not a connected frontend. The mixed-language
 clarification journey is pending a persisted backend clarification contract.
 
+### 4.2.2 Accessibility and Urdu interface review (W06)
+
+The W06 interface review records accessible names and form labels, keyboard
+operation and focus behavior, text alternatives to color-coded status, and
+responsive layouts as acceptance requirements for the future frontend. Urdu
+script requires right-to-left presentation and suitable font coverage; Roman
+Urdu remains left-to-right, while mixed-direction messages and embedded values
+must preserve readable ordering. These are design checks, not verified
+properties of a running interface. The detailed checklist and screen-level
+acceptance criteria are in the
+[W06 accessibility and Urdu layout review](../frontend-W06-accessibility.md).
+The frontend, browser checks, screen-reader review, and numeric contrast target
+remain pending.
+
 ## 4.3 Existing system study
 
 ### 4.3.1 Overview
