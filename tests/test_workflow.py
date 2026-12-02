@@ -24,7 +24,7 @@ def test_supervisor_builds_dependency_aware_fake_task_plan(env):
     assert [task["assigned_worker"] for task in plan] == ["support", "sales", "scheduling"]
     by_worker = {task["assigned_worker"]: task for task in plan}
     assert by_worker["support"]["dependencies"] == []
-    assert by_worker["sales"]["dependencies"] == [by_worker["support"]["task_id"]]
+    assert by_worker["sales"]["dependencies"] == []
     assert by_worker["scheduling"]["dependencies"] == [by_worker["sales"]["task_id"]]
 
 

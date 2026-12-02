@@ -9,6 +9,7 @@ from backend.tools import reference
 from backend.services.reference_offers import offer_evidence
 from backend.services.service_context import evidence as service_evidence
 from backend.db.models import now
+from backend.schemas.api import TaskDefinition
 from langgraph.graph import StateGraph, START, END
 
 
@@ -58,7 +59,7 @@ class Workflow:
                 "conversation_id": conversation_id,
                 "intent_type": "catalog_enquiry" if not message.get("item_id") else "service_request",
                 "assigned_worker": "sales",
-                "dependencies": [task_ids["support"]] if intents["support"] else [],
+                "dependencies": [],
                 "input_payload": {
                     "item_id": message.get("item_id"),
                     "quantity": message.get("quantity", 1),
@@ -93,7 +94,7 @@ class Workflow:
                 "input_payload": {"content": message["content"]},
                 "created_at": created_at,
             })
-        return plan
+        return [TaskDefinition.model_validate(task).model_dump() for task in plan]
 
     async def intake(self, state):
         result = await self.provider.intake(state["message"]["content"])

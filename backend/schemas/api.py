@@ -73,7 +73,15 @@ class TaskDefinition(StrictModel):
     task_id: str
     run_id: str
     conversation_id: str
-    intent_type: str
+    intent_type: Literal[
+        "support_complaint",
+        "catalog_enquiry",
+        "service_request",
+        "resource_appointment",
+        "discount_request",
+        "refund_cancellation",
+        "unclear",
+    ]
     assigned_worker: Literal["support", "sales", "scheduling"]
     dependencies: list[str] = Field(default_factory=list)
     input_payload: dict = Field(default_factory=dict)
