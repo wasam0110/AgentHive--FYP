@@ -249,7 +249,18 @@ ModuleNotFoundError: No module named 'backend.services.service_context'
 - Direct runtime assertions validated multiple structured intents, typed task fields and support/sales/scheduling dependencies.
 - `backend/schemas/api.py` and `backend/agents/workflow.py` compile cleanly.
 - The focused pytest suite could not start on this Windows machine because Application Control blocked Chroma's `grpc/_cython/cygrpc` DLL. This is an environment import failure before test collection, not a passing or failing application assertion. No paid provider call was used.
-- Limits: this is a design/fixture-document check, not an API, frontend typecheck, browser, authorization or end-to-end result. At candidate-verification time, publication was pending; see the dated follow-up below for the actual merge result. W01 remains design-only; frontend types and integration are future work.
+
+## W06 worker/RAG interface review - 2026-12-02
+
+- Reviewed current state/task schemas, the provider → workflow → retrieval/reference-adapter call path, and the Chapter 1 draft.
+- Tightened `TaskDefinition.intent_type` to the known intent values and validate each in-memory supervisor task against that schema before returning it.
+- Corrected task dependencies: support and sales can run independently; scheduling waits for sales when a sales task is present, matching PRD dependency rules and the existing parallel worker dispatch.
+- Added invalid-payload checks proving unsupported workers/intents and unexpected authority fields are rejected.
+- `.\.venv\Scripts\python.exe -m pytest -q --confcutdir=tests/unit tests/unit/test_worker_rag_contracts.py`: passed (2 tests).
+- Ruff and Python compilation passed for the changed source/test paths.
+- Chapter 1 remains Shizza's draft; supervisor-approved scope, exact degree title, official project code, FYP-I deliverables and research support remain open for the report owner. No academic claim was added.
+- Limitation documented: structured `Intent`/`IntakeOutput` are not yet the live provider output, and task plans are in-memory only, not persisted task rows.
+- Limits: this verifies the schema/planner contract and its focused unit tests; it is not an API, frontend typecheck, browser, authorization or end-to-end result.
 
 ### Asad W01 publication follow-up - 15 November 2026
 

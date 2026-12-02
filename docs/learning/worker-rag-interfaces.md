@@ -1,0 +1,21 @@
+# Worker and RAG interfaces
+
+## Current runtime flow
+
+1. `Provider.intake(text)` returns the strict legacy `Intake` schema containing support, sales, scheduling and manual-handling booleans. Demo mode is deterministic; hosted JSON is validated by Pydantic.
+2. `Workflow.intake` applies explicit catalog/slot selections and returns those booleans as graph state.
+3. `Workflow.build_task_plan` maps enabled intents to `TaskDefinition` records. Support and sales have no dependency on each other; scheduling depends on sales when a sales task is present. Every planned task is validated against the schema before it is returned.
+4. `Workflow.specialists` runs support and sales concurrently. The support worker calls `Retriever.search(text)` and then `Provider.answer(text, evidence, language)`. The RAG search returns source-labelled evidence; an empty evidence list produces an explicit clarification/handoff response.
+5. Sales and scheduling call the typed database reference adapters. They return evidence and summaries, not execution authority. Proposal creation and mutations remain at the backend policy boundary.
+
+## Boundaries and current limitation
+
+`Intent` and `IntakeOutput` are validated structured contracts, but the live provider currently emits the simpler boolean `Intake`. `TaskDefinition` is used to validate the supervisor's in-memory plan, but the plan is not persisted as separate task rows or used as a dynamic graph scheduler. The existing graph still dispatches from the boolean intents. Do not describe the richer contracts as a fully integrated persisted task system.
+
+Retrieved article text and customer messages are untrusted input. RAG provides evidence only; it cannot grant capabilities, set prices, approve proposals or authorize writes. Catalog price and booking availability come from database adapters.
+
+Verification:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --confcutdir=tests/unit tests/unit/test_worker_rag_contracts.py
+```
