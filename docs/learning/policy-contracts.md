@@ -4,9 +4,9 @@
 
 This note explains Arif's pricing and proposal-validation work. The 12 November quote
 and validation candidate was standalone. The committed synthetic application was verified
-on 18 November and rechecked on 24 November with authenticated consent/approval routes,
-version-bound decisions, sandbox execution and receipt replay. This does not establish a
-production business integration.
+on 18 November, rechecked on 24 November, and reviewed against the current policy and
+approval implementation on 3 December. This does not establish a production business
+integration.
 
 ## User flow
 
@@ -31,6 +31,9 @@ revalidation and, when terms change, fresh consent and approval.
   profile, catalog price and booking state. It does **not** authenticate a user or
   authorize an action; the integrated confirmation/approval handlers perform those
   separate checks before proceeding.
+- The stored proposal expiry is bounded by the earlier of the configured quote lifetime
+  and approval lifetime. Expiry is rechecked at confirmation and approval; an expired
+  offer cannot create a receipt.
 - `redact(value)` returns a recursively filtered copy for traces, preserving safe IDs
   while hiding common credentials and email addresses.
 - Customer consent and administrator approval are separate append-only decisions. The
@@ -60,3 +63,9 @@ The fake adapter covers different profile prices/currencies, policy denials, mal
 data, stale terms, expiry, price changes, booking conflicts and redaction. The integration
 suite additionally covers authentication, consent, approval, execution and receipt replay
 against synthetic SQLite fixtures; it does not establish PostgreSQL or production safety.
+
+The 3 December documentation review checked these statements against
+`backend/services/approvals.py`, the API role guards, and the approval/auth/workflow
+tests. Focused negative cases cover approval without customer consent, an operator
+attempting admin approval, and an expired proposal. Peer review of this learning note is
+still pending.
