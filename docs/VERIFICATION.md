@@ -1,5 +1,14 @@
 # Verification record
 
+## Arif W05-B/W06 documentation and environment review - 3 December 2026
+
+- Reviewed baseline: latest committed `main` at `4199122`; clean detached snapshot based on that commit with only the proposed documentation files overlaid.
+- W05-B: existing shared tests cover missing customer consent, an operator attempting admin approval, and expired proposals; focused approval/auth/workflow suite passed (29 tests). No authorship of the existing implementation is claimed.
+- W06-A: compared policy-contract guidance with the current approval service, API role guards, and negative tests; clarified proposal expiry behavior. Peer review remains pending.
+- W06-B: added `docs/operations/deployment-environment-inventory.md`, based on repository configuration and the observed local Windows/Python 3.13.0 environment. No hosting target or deployment is claimed.
+- Clean-snapshot checks: full pytest suite passed (106 tests); Ruff passed; `scripts/check_repository.py` and `git diff --check` passed; fresh SQLite `alembic upgrade head` passed; `alembic check` reported no new upgrade operations.
+- Limits: PostgreSQL, hosted model access, containers, frontend, provider credentials, and production deployment were not verified. W01-B still needs teammate agreement and W04-A still needs team confirmation for the pre-existing shared schema. No work after 4 December is claimed.
+
 ## Shizza W02 fixture-contract candidate (B05a) - 11 November 2026
 
 - Base: committed `main` `0f3b4ab87b831e650941df5dc94d900983246d82`.

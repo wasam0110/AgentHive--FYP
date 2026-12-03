@@ -117,6 +117,31 @@ verification. W01-B still needs teammate agreement; W04-A's existing shared sche
 needs team confirmation for Arif's ownership record. W05-B is scheduled for 26 November
 and is not claimed complete.
 
+## Arif W05-B/W06 documentation and environment review - 3 December 2026
+
+Reviewed latest committed `main` (`4199122`). W05-B's missing-consent, unauthorized
+approver, and expired-proposal behaviors were already covered by the shared approval
+tests. W06-A policy documentation was compared against the current approval service,
+API authorization, and tests; W06-B's repository/runtime environment inventory is
+recorded in `docs/operations/deployment-environment-inventory.md`.
+
+Observed checks:
+
+| Check | Result |
+|---|---|
+| `.\.venv\Scripts\python.exe -m pytest -q tests\test_approvals.py tests\test_auth.py tests\test_workflow.py` | 29 passed |
+| `.\.venv\Scripts\python.exe -m pytest -q` | 106 passed |
+| `.\.venv\Scripts\python.exe -m ruff check backend scripts tests` | Passed |
+| Fresh disposable SQLite `.\.venv\Scripts\python.exe -m alembic upgrade head` | Passed |
+| `.\.venv\Scripts\python.exe -m alembic check` | No new upgrade operations |
+| `.\.venv\Scripts\python.exe scripts\check_repository.py` and `git diff --check` | Passed after correcting new-file whitespace |
+
+The environment inventory describes repository defaults and the observed local Windows /
+Python 3.13.0 environment only. It does not select a host, add credentials, or claim a
+deployment. PostgreSQL, hosted model access, containers, and production operations remain
+unverified. W01-B still needs teammate agreement; W04-A still needs team confirmation for
+its pre-existing shared schema. Work after 4 December is not included.
+
 ## B02?B09
 
 Not independently verified. Their prerequisites have not been committed. The complete imported application passed 49 backend tests, frontend checks and two browser journeys, but that does not satisfy the independent batch rule. First commit the approved prerequisites, then export that committed base and overlay only the next batch's exact files, run its listed checks and record results with actual dates. No future work is complete.

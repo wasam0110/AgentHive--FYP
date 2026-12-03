@@ -2,7 +2,7 @@
 
 Agent Hive is an independent, configurable multi-agent customer-operations platform developed as an FYP at DHA Suffa University. The proposed system coordinates support, sales and resource scheduling, with evidence-backed responses, customer consent and backend-enforced human approval.
 
-**Status: planning and repository setup. Application features are not implemented or tested yet.**
+**Status: backend prototype implemented and locally tested with synthetic data. The complete FYP release, frontend, production integrations, and hosted deployment are not established.** See [verification evidence](docs/VERIFICATION.md) and the [deployment environment inventory](docs/operations/deployment-environment-inventory.md).
 
 ## Start here
 
@@ -10,6 +10,7 @@ Agent Hive is an independent, configurable multi-agent customer-operations platf
 - [Shared FYP-I plan and role allocation](docs/planning/FYP-I-plan.md)
 - [Repository guidelines](AGENTS.md)
 - [CI guide](docs/CI.md)
+- [Deployment environment inventory](docs/operations/deployment-environment-inventory.md) — observed repository defaults and open deployment decisions; not a deployment runbook
 - [University formats and submission workflow](docs/university/README.md)
 - [Submission checklist](docs/planning/submission-checklist.md)
 - [Schema and capability contracts](backend/schemas/contracts/README.md) — W01-A design output;review before
@@ -52,7 +53,7 @@ git clone https://github.com/wasam0110/AgentHive--FYP.git
 cd AgentHive--FYP
 ```
 
-Agree shared schemas, fixtures and policy boundaries first. Application install/run commands will be documented when their implementations exist. Planned stack: Python/FastAPI, LangGraph, PostgreSQL, ChromaDB, Next.js/TypeScript and Docker Compose; compatible versions will be pinned at implementation time.
+Agree shared schemas, fixtures and policy boundaries first. A backend prototype now exists, but a complete install/run/deployment procedure and supported Python matrix have not been verified; see the environment inventory for current settings and gaps. The planned full stack includes Python/FastAPI, LangGraph, PostgreSQL, ChromaDB, Next.js/TypeScript and Docker Compose, but planned technologies are not evidence that corresponding services or deployment files exist.
 
 ## CI
 
