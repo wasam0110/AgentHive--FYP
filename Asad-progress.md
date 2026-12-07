@@ -22,8 +22,8 @@ Statuses: Not started → In progress → Standalone verified → Integration pe
 | W05-B | 2026-11-26 | Review mock events for each supported demo journey | Standalone verified | 2026-11-24 | `examples/frontend/demo-journeys.json` covers PRD scenarios; fixture checks pass. Mixed-language clarification is explicitly target-only because current demo intake does not persist clarification | Ask Wasam to define persisted clarification/follow-up behavior before claiming this journey integrated |
 | W06-A | 2026-11-30 | Review Chapter 4 interface requirements; light mids session | Standalone verified | 2026-12-01 | Reviewed Chapter 4 against the PRD and W04/W05 contracts; recorded the scope and limits in `docs/frontend-W06-accessibility.md` and Chapter 4. Documentation checks only; no implementation or meeting attendance claimed. | Human review pending; frontend integration remains future work |
 | W06-B | 2026-12-03 | Check accessible labels and Urdu layout requirements; light session | Standalone verified | 2026-12-01 | Added accessible-name, labels, keyboard/focus, status, responsive, Urdu RTL, Roman Urdu LTR, and mixed-direction acceptance checks in `docs/frontend-W06-accessibility.md`; no rendered UI or screen-reader check claimed. | Apply and test these requirements when frontend screens exist; contrast target and human review pending |
-| W07-A | 2026-12-07 | Review screen flow and sample API data; light mids session | Not started | — | — | Use shared contracts; record live handoff when applicable |
-| W07-B | 2026-12-10 | Resolve documented contract questions and small overview defects | Not started | — | — | Use shared contracts; record live handoff when applicable |
+| W07-A | 2026-12-07 | Review screen flow and sample API data; light mids session | Standalone verified | 2026-12-07 | Added `docs/frontend-W07-review.md`; reconciled the screen flow with W05 routes and synthetic journey limits; `git diff --check` passed | Design and fixture review only; frontend/browser integration remains future work |
+| W07-B | 2026-12-10 | Resolve documented contract questions and small overview defects | Standalone verified | 2026-12-07 | Clarified dynamic overview buckets, pending semantics, proposal states and receipt display in `docs/API.md` and `docs/frontend-W05-api-client.md`; added unknown-status/business-scope tests. Focused API tests passed (12); Ruff and overview unit tests passed | No overview endpoint behavior was changed; frontend/browser integration remains future work |
 | W08-A | 2026-12-14 | Finalize configurable labels, currency/timezone and capability-aware mock screens | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W08-B | 2026-12-17 | Verify overview endpoint against available real data models | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W09-A | 2026-12-21 | Verify backend APIs match frontend fixtures | Not started | — | — | Use shared contracts; record live handoff when applicable |
@@ -98,6 +98,16 @@ Append entries rather than overwriting prior evidence:
 - Mocked dependencies versus real integrations: documentation review only; no frontend source, browser, screen-reader, or live API checks.
 - W06 outcome and limits: the interface requirements and future verification checklist are recorded. No UI accessibility, Urdu rendering, meeting attendance, or human review is claimed.
 - Next handoff: apply the checklist once frontend screens exist; agree a numeric contrast target and obtain human review.
+- Reviewer and review date: pending.
+
+### 2026-12-07 - W07 screen/API review and overview contract cleanup
+
+- Implemented or reviewed: reviewed the W04 screen flow and W05 synthetic journeys against current routes and backend proposal transitions. Clarified that overview status buckets are dynamic, `pending`/`oldest_pending` mean unexpired administrator-action proposals, expiry is a flag rather than a proposal status, and successful execution requires a receipt.
+- Files: `docs/frontend-W07-review.md`, `docs/frontend-W05-api-client.md`, `docs/API.md`, `tests/test_auth.py`, and this progress record.
+- Commands run and observed results: `python -m unittest discover -s tests/unit -p 'test_overview.py'` passed 3 tests; `ruff check tests/test_auth.py` and `git diff --check` passed. The local Python 3.9.6 venv lacks FastAPI, so `pytest -q tests/test_auth.py` was run in a temporary Python 3.12 container with repository requirements and passed (12 tests).
+- Mocked dependencies versus real integrations: source review and synthetic test data only; no frontend, browser, or live user journey.
+- W07 outcome and limits: W07-A and W07-B are standalone verified. Tests use synthetic data; no frontend, browser, or live user journey is claimed.
+- Next handoff: retain the dynamic status contract and preserve the clarification journey as blocked until persisted backend behavior exists.
 - Reviewer and review date: pending.
 
 ### 2026-11-17 - W03 overview route test candidate
