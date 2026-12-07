@@ -1,7 +1,7 @@
 # Asad W07: Screen Flow, API Data, and Overview Review
 
-**Owner:** Asad  
-**Status:** Standalone review; frontend and live browser integration remain unimplemented.  
+**Owner:** Asad
+**Status:** Standalone review; frontend and live browser integration remain unimplemented.
 **Reviewed against:** `main` at `74e6023`, `docs/PRD.md`, `docs/API.md`, the W04/W05/W06 interface documents, current API routes, and synthetic demo journeys.
 
 ## Screen flow checked against current routes
