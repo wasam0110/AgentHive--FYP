@@ -15,25 +15,29 @@ the proposed screens are implemented.
 | Screen data | Shared contract fields | UI rule |
 |---|---|---|
 | Conversation list and chat | `conversation_id`, `status`, `language_preference`, `created_at`, `updated_at`; messages use `message_id`, `sender`, `content`, `language`, `created_at` | Treat IDs and status as server state. Keep an unsent message draft local; sending it does not mean it was accepted or completed. |
-| Task progress and trace | `run_id`, `task_id`, `intent_type`, `assigned_worker`, task `status`, `proposal_id`, `updated_at`; worker results include `summary` and source-labelled `evidence` | Show task outcomes and evidence sources, not hidden model reasoning. An absent result is not a successful result. |
+| Task progress and trace | `run_id`, trace `sequence`, `agent`, `status`, `summary`, `created_at`; trace details may contain evidence | Show safe summaries and allowlisted evidence sources, not raw trace details or hidden model reasoning. An absent result is not a successful result. |
 | Approval detail | `proposal_id`, `proposal_version`, `action_type`, typed `payload`, confirmation/approval requirements, policy/profile versions and expiry; decisions identify actor, decision type and the same proposal version | Customer consent and administrator approval are distinct decisions. A changed proposal version invalidates earlier decisions. |
+| Business context | `display_name`, `currency`, `timezone`, `terminology`, and enabled `capabilities` | Use configured display values. A visible capability is not authorization to call an action. |
 
 The W05 REST client binding, current request/response shapes, acceptance cases,
 and synthetic journey fixtures are documented in
 [Asad's W05 API client contract](frontend-W05-api-client.md). That contract
 reflects current routes and explicitly marks the mixed-language clarification
-journey as blocked on backend support; it does not claim a frontend is integrated. A changed proposal version invalidates earlier decisions. |
-| Business context | `display_name`, `currency`, `timezone`, `terminology`, and enabled `capabilities` | Use configured display values. A visible capability is not authorization to call an action. |
+journey as blocked on backend support; it does not claim a frontend is integrated.
+Every changed proposal version requires fresh review and consent.
 
 The shared contracts require the backend to bind customer and business identity.
 A customer ID or role displayed or selected in a screen is not proof of identity;
 every read and action must be authorized by the backend.
 
-## Operations overview counts (W02 proposal)
+## Operations overview counts
 
-The count-only response is a proposed contract for Asad's read-only overview work.
-It counts conversation records, not tasks or messages, and includes every known
-status even when its count is zero:
+The live `/api/v1/overview` response is defined in
+[Asad's W05 API client contract](frontend-W05-api-client.md). It counts
+conversation records, not tasks or messages, and returns a dynamic
+`status_counts` object: statuses with no records may be absent, and a status not
+known to the current UI must not be discarded. The following fixed-bucket shape
+is the earlier W02 standalone proposal, not the live route contract:
 
 ```json
 {
@@ -51,20 +55,23 @@ status even when its count is zero:
 }
 ```
 
-`total` equals the sum of `status_counts`. `queued` has not started processing;
+The live route's `total` equals the sum of its returned `status_counts`.
+`queued` has not started processing;
 `running` is being processed; `waiting_customer` or `waiting_admin` is paused for
 that decision; `partially_completed` has resolved some but not all intents;
 `completed` means every intent has a documented final disposition, not that every
 requested action succeeded; `failed` could not reach a valid final disposition;
 and `cancelled` was stopped before completion. These meanings follow the shared
-conversation contract. An unknown stored status is a data-contract error, not a
-bucket to silently drop.
+conversation contract. The live route preserves unknown stored statuses in its
+dynamic counts; only the separate W02 helper rejects an unknown status.
 
 The pure W02 aggregator has no database, network, or authorization side effects.
-As of 2026-11-17, B06 has added an authenticated, role-checked and business-scoped
-`/api/v1/overview` route in `backend/api/operations.py`. That route currently uses
-dynamic status buckets and does not call the W02 helper; the fixed zero-bucket
-behavior above remains a standalone proposal pending owner review.
+The authenticated, role-checked and business-scoped route in
+`backend/api/operations.py` intentionally returns dynamic status buckets and does
+not call that helper. The UI may show absent known statuses as zero, but must
+preserve unknown statuses. Overview `pending` and `oldest_pending` refer to
+unexpired proposals awaiting administrator action; they do not count customer
+consent requests.
 
 ## Screen journeys
 
@@ -136,8 +143,7 @@ conversations, proposals, decisions and receipts are server state.
 
 The backend now contains authentication, role enforcement and overview
 aggregation. The frontend API client and its response mapping remain unimplemented.
-The W02 fixed-bucket proposal is not yet used by the live route; align it with the
-current dynamic `status_counts` response before treating it as the frontend
-contract. Do not infer cookie/CSRF behavior or permission from this screen draft.
-The current contracts also do not define a proposal-status enum or receipt-to-screen
-mapping; those remain integration decisions, not frontend-only decisions.
+Use the current dynamic `status_counts` response from W05, not the earlier W02
+fixed-bucket proposal. Do not infer cookie/CSRF behavior or permission from this
+screen draft. Proposal status and receipt display requirements are recorded in
+the [W07 screen/API review](frontend-W07-review.md).

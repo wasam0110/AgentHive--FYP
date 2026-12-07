@@ -99,6 +99,33 @@ def test_overview_counts_conversation_statuses(env):
     }
 
 
+def test_overview_preserves_unknown_status_bucket(env):
+    conversation_id = new_conversation(env)
+    with env.factory.begin() as db:
+        db.get(Conversation, conversation_id).status = "future_status"
+
+    response = env.client.get("/api/v1/overview")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["total"] == 1
+    assert result["status_counts"] == {"future_status": 1}
+
+
+def test_overview_is_scoped_to_authenticated_business(env):
+    conversation_id = new_conversation(env)
+    with env.factory.begin() as db:
+        db.get(Conversation, conversation_id).business_id = "another-business"
+
+    response = env.client.get("/api/v1/overview")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["total"] == 0
+    assert result["status_counts"] == {}
+    assert result["recent"] == []
+
+
 def test_unknown_input_fields_and_large_body_rejected(env):
     assert (
         env.client.post(

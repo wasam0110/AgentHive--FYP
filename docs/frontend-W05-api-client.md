@@ -63,6 +63,26 @@ synthetic, scripted UI interactions; it is not a server event stream.
 recovery is capped at 500. The current API has no general pagination contract.
 Do not invent one in the client.
 
+### Proposal state and receipt display
+
+The backend currently uses these proposal states: `awaiting_customer`,
+`awaiting_admin`, `executing`, `succeeded`, and `rejected`. Expiry is a separate
+boolean calculated for open proposals; an expired proposal can still have an
+`awaiting_customer` or `awaiting_admin` status. Do not invent an `expired`
+proposal status.
+
+Render a proposal as an offer awaiting the customer while its status is
+`awaiting_customer`; as awaiting staff action for `awaiting_admin`; and as
+completed only when `succeeded` has a receipt. A rejected proposal has no
+receipt. `executing` is an in-progress state, not a success. Approval responses
+include a receipt on success and a null receipt on rejection. For a simulated
+staff confirmation, label the customer-consent step as simulated.
+
+On the overview, `pending` and `oldest_pending` count only unexpired proposals
+whose status is `awaiting_admin` (actionable administrator decisions). The
+`status_counts` object is dynamic: fill absent known statuses with zero for
+display if useful, but preserve unknown keys and values.
+
 ### Error mapping
 
 The backend uses standard JSON errors with a `detail` field. Handle the status
