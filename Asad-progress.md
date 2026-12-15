@@ -24,8 +24,8 @@ Statuses: Not started → In progress → Standalone verified → Integration pe
 | W06-B | 2026-12-03 | Check accessible labels and Urdu layout requirements; light session | Standalone verified | 2026-12-01 | Added accessible-name, labels, keyboard/focus, status, responsive, Urdu RTL, Roman Urdu LTR, and mixed-direction acceptance checks in `docs/frontend-W06-accessibility.md`; no rendered UI or screen-reader check claimed. | Apply and test these requirements when frontend screens exist; contrast target and human review pending |
 | W07-A | 2026-12-07 | Review screen flow and sample API data; light mids session | Standalone verified | 2026-12-07 | Added `docs/frontend-W07-review.md`; reconciled the screen flow with W05 routes and synthetic journey limits; `git diff --check` passed | Design and fixture review only; frontend/browser integration remains future work |
 | W07-B | 2026-12-10 | Resolve documented contract questions and small overview defects | Standalone verified | 2026-12-07 | Clarified dynamic overview buckets, pending semantics, proposal states and receipt display in `docs/API.md` and `docs/frontend-W05-api-client.md`; added unknown-status/business-scope tests. Focused API tests passed (12); Ruff and overview unit tests passed | No overview endpoint behavior was changed; frontend/browser integration remains future work |
-| W08-A | 2026-12-14 | Finalize configurable labels, currency/timezone and capability-aware mock screens | Not started | — | — | Use shared contracts; record live handoff when applicable |
-| W08-B | 2026-12-17 | Verify overview endpoint against available real data models | Not started | — | — | Use shared contracts; record live handoff when applicable |
+| W08-A | 2026-12-14 | Finalize configurable labels, currency/timezone and capability-aware mock screens | Standalone verified | 2026-12-16 | Added Profile A/B source-backed mock screen data in `examples/frontend/profile-screen-mocks.json`; fixture test confirms labels, currencies, timezones, capabilities and example prices match profile/seed files | Synthetic display data only; no rendered frontend or browser verification |
+| W08-B | 2026-12-17 | Verify overview endpoint against available real data models | Standalone verified | 2026-12-16 | Added `tests/test_overview_models.py`; authenticated `/api/v1/overview` test reads persisted `Conversation`, `Proposal`, `Run` and `Trace` records and verifies aggregate semantics | Disposable test database only; no production-data integration or endpoint change |
 | W09-A | 2026-12-21 | Verify backend APIs match frontend fixtures | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W09-B | 2026-12-24 | Prepare concise AI implementation brief and frontend test plan | Not started | — | — | Use shared contracts; record live handoff when applicable |
 | W10-A | 2026-12-28 | Generate/build frontend foundation and demo chat using AI assistance | Not started | — | — | Use shared contracts; record live handoff when applicable |
@@ -131,9 +131,19 @@ Append entries rather than overwriting prior evidence:
 - Blocker, owner and next action:
 - Reviewer and review date, if actually reviewed:
 
+### 2026-12-16 - W08 profile display mocks and overview model verification
+
+- Implemented or reviewed: added Profile A/B screen mock data linked to configured business names, terminology, currency, timezone, seed catalog prices, and enabled capabilities. Profile B's booking control is hidden because booking is disabled; appointment timestamps remain unset and must come from returned slots.
+- Files: `examples/frontend/profile-screen-mocks.json`, `tests/unit/test_frontend_journey_fixtures.py`, `tests/test_overview_models.py`, `docs/frontend-W08-config-display.md`, this progress record, and Chapter 4 draft.
+- Commands run and observed results: in a disposable Python 3.12 Docker container, `pytest -q tests/test_overview_models.py tests/unit/test_frontend_journey_fixtures.py` passed (4 tests). Ruff, JSON parsing, and `git diff --check` passed.
+- Mocked dependencies versus real integrations: profile screen values are synthetic fixtures checked against committed profiles and seed data. The overview test uses real SQLAlchemy model classes and the authenticated API route with a disposable test database; no production database, rendered UI, or browser was used.
+- W08 outcome and limits: both tasks are standalone verified. No overview endpoint behavior changed. The profile fixtures define display behavior but do not implement currency formatting, timezone rendering, or authorization in a frontend.
+- Next handoff: continue with W09 API-to-frontend fixture verification; preserve the distinction between configured display and backend authorization.
+- Reviewer and review date: pending.
+
 ## Final handoff
 
-- Standalone verification: W01 design/sample assertions and local layout assertions passed; W02 aggregation tests passed in a clean snapshot; W03 overview tests passed and merged in PR #10; W05 fixture assertions, JSON parsing, Ruff and whitespace checks passed.
+- Standalone verification: W01 design/sample assertions and local layout assertions passed; W02 aggregation tests passed in a clean snapshot; W03 overview tests passed and merged in PR #10; W05 fixture assertions, JSON parsing, Ruff and whitespace checks passed; W08 profile mock and persisted-model overview tests passed (4 focused tests).
 - Frontend/live UI integration verification: Not started; no frontend source tree or browser test exists.
 - Documentation reviewed: Human/team review pending.
-- Known limitations: W01 layout addendum and W02 changes are merged by PR #9. W01 remains design-only. W02 helper is not wired to the main overview route. W03 tests are merged by PR #10. W05 API and UI journeys remain design/mock artifacts; the mixed-language clarification path needs a persisted backend contract before integration.
+- Known limitations: W01 layout addendum and W02 changes are merged by PR #9. W01 remains design-only. W02 helper is not wired to the main overview route. W03 tests are merged by PR #10. W05/W08 UI journeys and profile display are mock artifacts, not a connected frontend; the mixed-language clarification path needs a persisted backend contract before integration. Overview verification used a disposable test database, not production data.

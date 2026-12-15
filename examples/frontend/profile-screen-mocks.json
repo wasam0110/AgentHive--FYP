@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "classification": "synthetic profile-driven UI mock data; not a rendered or live UI",
+  "source_endpoints": [
+    "/api/v1/profile",
+    "/api/v1/reference-data"
+  ],
+  "profiles": [
+    {
+      "profile_file": "../business-profiles/profile-a.json",
+      "screen": {
+        "business_name": {
+          "source": "profile.display_name",
+          "value": "Synthetic Business A"
+        },
+        "labels": {
+          "customer": {
+            "source": "profile.terminology.customer",
+            "value": "Customer"
+          },
+          "catalog_item": {
+            "source": "profile.terminology.catalog_item",
+            "value": "Service"
+          }
+        },
+        "quote": {
+          "example_item": "Discovery session",
+          "amount": "2500.00",
+          "amount_source": "reference_data.catalog[].price",
+          "currency": "PKR",
+          "currency_source": "profile.currency",
+          "display_rule": "Format the returned decimal amount with the configured currency; do not calculate or hardcode a price."
+        },
+        "appointment": {
+          "capability": "resource_booking",
+          "control": "show_only_when_enabled_and_slots_exist",
+          "slots_source": "reference_data.slots",
+          "starts_at_source": "reference_data.slots[].starts_at",
+          "timezone": "Asia/Karachi",
+          "timezone_source": "profile.timezone",
+          "example_starts_at": null
+        },
+        "enabled_capabilities": [
+          "knowledge_answer",
+          "catalog_quote",
+          "resource_booking"
+        ]
+      }
+    },
+    {
+      "profile_file": "../business-profiles/profile-b.json",
+      "screen": {
+        "business_name": {
+          "source": "profile.display_name",
+          "value": "Synthetic Business B"
+        },
+        "labels": {
+          "customer": {
+            "source": "profile.terminology.customer",
+            "value": "Customer"
+          },
+          "catalog_item": {
+            "source": "profile.terminology.catalog_item",
+            "value": "Product"
+          }
+        },
+        "quote": {
+          "example_item": "Discovery session",
+          "amount": "25.00",
+          "amount_source": "reference_data.catalog[].price",
+          "currency": "USD",
+          "currency_source": "profile.currency",
+          "display_rule": "Format the returned decimal amount with the configured currency; do not calculate or hardcode a price."
+        },
+        "appointment": {
+          "capability": "resource_booking",
+          "control": "hidden_when_disabled",
+          "slots_source": "reference_data.slots",
+          "starts_at_source": "reference_data.slots[].starts_at",
+          "timezone": "UTC",
+          "timezone_source": "profile.timezone",
+          "example_starts_at": null
+        },
+        "enabled_capabilities": [
+          "knowledge_answer",
+          "catalog_quote"
+        ]
+      }
+    }
+  ]
+}
