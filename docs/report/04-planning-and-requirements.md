@@ -67,6 +67,22 @@ acceptance criteria are in the
 The frontend, browser checks, screen-reader review, and numeric contrast target
 remain pending.
 
+### 4.2.3 Profile-driven display mocks and overview verification (W08)
+
+The W08 screen fixture maps business name, terminology, currency, timezone,
+catalog price, and booking availability to the configured profile and
+reference-data responses. Its Profile A/B examples demonstrate different
+labels, currencies, timezones, and booking capability without treating hidden
+controls as authorization. Appointment times remain sourced from returned
+slots; the fixture does not invent an available time. The standalone mock and
+its data-source checks are documented in the
+[W08 profile-display review](../frontend-W08-config-display.md).
+
+The W08 overview test inserts persisted conversation, proposal, run, and trace
+records, then checks the authenticated overview response against those model
+values. This is test-database verification only; it does not establish a
+connected frontend or production-data integration.
+
 ## 4.3 Existing system study
 
 ### 4.3.1 Overview
