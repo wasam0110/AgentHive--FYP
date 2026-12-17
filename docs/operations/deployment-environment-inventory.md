@@ -1,7 +1,7 @@
 # Deployment environment inventory
 
-**Inventory date:** 2026-12-03
-**Reviewed baseline:** `origin/main` at `4199122`
+**Inventory date:** 2026-12-18
+**Reviewed baseline:** `origin/main` at `1e2b08b`
 **Purpose:** Record what the repository and current local verification environment establish. This is not a deployment plan or evidence of a hosted deployment.
 
 ## Confirmed local and repository state
@@ -21,6 +21,10 @@
 | Health endpoint | `GET /api/v1/health` executes `SELECT 1` and reports the Chroma collection count. In hosted mode it reports the provider as `not probed`. | This is a basic process/database/index check, not a hosted-provider, worker, backup, or full readiness check. |
 | Containers and frontend | No Dockerfile, Compose file, `.env.example`, or `frontend/` directory is present in the reviewed baseline. | Container topology, frontend hosting, environment template, and end-to-end hosted setup remain future work; do not infer services or ports. |
 | CI/deployment | GitHub Actions currently runs starter-file hygiene and patch-whitespace checks only. | It does not install dependencies, run application tests, build images, deploy, or validate secrets in file contents. There is no deployment workflow. |
+
+Docker health-check requirements and the boundary between the existing health endpoint
+and a future container probe are documented separately in
+[`docker-health-check-requirements.md`](./docker-health-check-requirements.md).
 
 ## Environment variables present in the application
 

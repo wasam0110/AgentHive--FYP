@@ -336,3 +336,32 @@ The W01-B low-fidelity text layouts for chat, approval and trace were added to `
 - The candidate adds two fake-retriever checks in `tests/test_profiles_rag.py`: evidence is preserved/cited; empty retrieval yields the clarification/operator handoff. Test SHA-256: `DF7F1E67DB9D22824DD2B232B091A9D46627E88505A499CD963228F3E0102A9E`.
 - Environment: Python 3.14.0 in a clean venv from pinned requirements; Python 3.12 is absent. Environment overrides were cleared; fixture DB/index are disposable. No provider credentials, PostgreSQL, browser, full-suite, live integration or remote CI checks.
 - This is task-level verification, not full B05 isolated verification. W02-B blocker is cleared, but W02-B and W03 remain In progress pending human review and explanation. Nothing was staged, committed or pushed.
+
+## Arif W07/W08 safety and deployment-requirements review - 18 December 2026
+
+The requested scope cutoff is 17 December 2026; verification was performed after
+midnight on 18 December. Reviewed latest committed `main` (`1e2b08b`). The shared
+approval implementation and safety tests already cover the W08 executor/replay and
+competing-booking deliverables; this review does not claim their implementation as new
+Arif-authored code.
+
+Observed checks:
+
+| Check | Result |
+|---|---|
+| `.\.venv\Scripts\python.exe -m pytest -q tests\test_approvals.py tests\test_auth.py tests\test_workflow.py tests\test_profiles_rag.py` | 42 passed |
+| `.\.venv\Scripts\python.exe -m pytest -q` | 110 passed |
+| `.\.venv\Scripts\python.exe -m ruff check backend scripts tests` | Passed |
+| Fresh disposable SQLite `.\.venv\Scripts\python.exe -m alembic upgrade head` | Passed |
+| `.\.venv\Scripts\python.exe -m alembic check` | No new upgrade operations |
+| `.\.venv\Scripts\python.exe scripts\check_repository.py` and `git diff --check` | Passed after documentation edits |
+
+W07-A reviewed missing-consent, unauthorized-approver, expiry, stale terms, replay,
+duplicate approval and competing-slot tests. W07-B is a requirements draft only:
+`docs/operations/docker-health-check-requirements.md` identifies the existing
+`/api/v1/health` behavior and leaves container topology, ports, service composition and
+probe timings undecided. The deployment inventory now references latest `main`.
+PostgreSQL, container builds, hosted providers and deployment were not tested.
+
+W01-B still needs teammate agreement and W04-A still needs team confirmation for the
+pre-existing schema. No tasks after the 17 December cutoff are claimed complete.
