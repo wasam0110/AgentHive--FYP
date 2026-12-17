@@ -5,8 +5,9 @@
 This note explains Arif's pricing and proposal-validation work. The 12 November quote
 and validation candidate was standalone. The committed synthetic application was verified
 on 18 November, rechecked on 24 November, and reviewed against the current policy and
-approval implementation on 3 December. This does not establish a production business
-integration.
+approval implementation on 3 December. On 18 December, the sandbox executor's
+transaction, duplicate-approval and competing-booking behavior was rechecked on the
+latest committed baseline. This does not establish a production business integration.
 
 ## User flow
 
@@ -69,3 +70,9 @@ The 3 December documentation review checked these statements against
 tests. Focused negative cases cover approval without customer consent, an operator
 attempting admin approval, and an expired proposal. Peer review of this learning note is
 still pending.
+
+The 18 December review rechecked that the API wraps admin decisions in a database
+transaction and that the sandbox service request, optional booking, receipt, audit data
+and completion response are committed together. Existing SQLite tests cover canonical
+receipt replay for duplicate approval and rollback of the losing competing-slot
+transaction. This is not PostgreSQL concurrency or production-executor evidence.
