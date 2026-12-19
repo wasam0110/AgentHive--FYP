@@ -4,9 +4,9 @@
 
 1. `Provider.intake(text)` returns the strict legacy `Intake` schema containing support, sales, scheduling and manual-handling booleans. Demo mode is deterministic; hosted JSON is validated by Pydantic.
 2. `Workflow.intake` applies explicit catalog/slot selections and returns those booleans as graph state.
-3. `Workflow.build_task_plan` maps enabled intents to `TaskDefinition` records. Support and sales have no dependency on each other; scheduling depends on sales when a sales task is present. Every planned task is validated against the schema before it is returned.
+3. `Workflow.build_task_plan` maps enabled intents to `TaskDefinition` records. Support and sales have no dependency on each other; scheduling depends on sales when a sales task is present, and otherwise can run independently of support. Every planned task is validated against the schema before it is returned.
 4. `Workflow.specialists` runs support and sales concurrently. The support worker calls `Retriever.search(text)` and then `Provider.answer(text, evidence, language)`. The RAG search returns source-labelled evidence; an empty evidence list produces an explicit clarification/handoff response.
-5. Sales and scheduling call the typed database reference adapters. They return evidence and summaries, not execution authority. Proposal creation and mutations remain at the backend policy boundary.
+5. Sales and scheduling call the typed database reference adapters. The sales worker reports catalog evidence; after a successful sales result, `jobs.materialize` calls the deterministic quote service against current database records to create the customer-facing proposal. Scheduling reports available-slot evidence only. Neither worker can create a booking or authorize a write.
 
 ## Boundaries and current limitation
 

@@ -1,8 +1,11 @@
 from fastapi.testclient import TestClient
+import asyncio
+
 from sqlalchemy import select, func
-from backend.db.models import Run, Message, Ticket
+from backend.db.models import Booking, CatalogItem, Run, Message, ServiceRequest, Ticket
 from backend.main import create_app
 from backend.services.jobs import claim
+from backend.tools import reference
 from conftest import new_conversation, send, run_job, proposal, consent, approve
 
 
@@ -49,6 +52,62 @@ def test_parallel_support_and_sales_then_scheduling(env):
     assert steps["scheduling"]["started_at"] >= max(steps["sales"]["ended_at"], steps["support"]["ended_at"])
     assert any(e["source_type"] == "rag_chunk" for e in steps["support"]["evidence"])
     assert steps["sales"]["evidence"][0]["source_id"].startswith("catalog:")
+
+
+def test_quote_is_catalog_backed_and_booking_remains_proposed(env):
+    p = proposal(env, booking=True)
+    payload = p["payload"]
+
+    with env.factory() as db:
+        item = db.get(CatalogItem, payload["item_id"])
+        assert item is not None
+        assert db.scalar(select(func.count()).select_from(ServiceRequest)) == 0
+        assert db.scalar(select(func.count()).select_from(Booking)) == 0
+
+    assert p["status"] == "awaiting_customer"
+    assert payload["unit_price"] == item.price == "2500.00"
+    assert payload["total"] == "2375.00"
+    assert payload["currency"] == env.profile.currency
+    assert payload["slot_id"]
+    assert payload["slot_start"] and payload["resource"]
+    assert set(payload) == {
+        "item_id", "item_name", "quantity", "unit_price", "discount_pct", "total",
+        "currency", "slot_id", "slot_start", "resource",
+    }
+
+
+def test_scheduling_runs_with_support_when_no_sales_task_is_needed(env, monkeypatch):
+    import threading
+
+    workflow = env.app.state.workflow
+    barrier = threading.Barrier(2)
+    original_search = workflow.retriever.search
+    original_appointments = reference.appointments
+
+    def wait_for_peer(function):
+        def call(*args, **kwargs):
+            barrier.wait(timeout=2)
+            return function(*args, **kwargs)
+
+        return call
+
+    monkeypatch.setattr(workflow.retriever, "search", wait_for_peer(original_search))
+    monkeypatch.setattr(reference, "appointments", wait_for_peer(original_appointments))
+    slot_id = env.client.get("/api/v1/reference-data").json()["slots"][0]["id"]
+    state = {
+        "content": "I need help with an issue and an appointment",
+        "slot_id": slot_id,
+        "_customer_id": f"{env.profile.business_id}-customer-1",
+    }
+
+    result = asyncio.run(workflow.run(state, "en"))
+    by_worker = {task["assigned_worker"]: task for task in result["task_plan"]}
+    outcomes = {item["worker"]: item for item in result["results"]}
+
+    assert by_worker["scheduling"]["dependencies"] == []
+    assert outcomes["support"]["status"] == "completed"
+    assert outcomes["scheduling"]["status"] == "completed"
+    assert outcomes["scheduling"]["evidence"][0]["source_id"].startswith("slot:")
 
 
 def test_partial_failure_preserves_support_and_does_not_book(env):
