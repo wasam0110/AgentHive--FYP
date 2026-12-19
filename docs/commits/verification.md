@@ -337,6 +337,17 @@ The W01-B low-fidelity text layouts for chat, approval and trace were added to `
 - Environment: Python 3.14.0 in a clean venv from pinned requirements; Python 3.12 is absent. Environment overrides were cleared; fixture DB/index are disposable. No provider credentials, PostgreSQL, browser, full-suite, live integration or remote CI checks.
 - This is task-level verification, not full B05 isolated verification. W02-B blocker is cleared, but W02-B and W03 remain In progress pending human review and explanation. Nothing was staged, committed or pushed.
 
+### Shizza W01-A carryover review - 19 December 2026
+
+- Base: `b99c3f120449b24444a2b19f8dcab5483653c708` (`origin/main`).
+- Candidate paths: `shizza-progress.md`, `docs/VERIFICATION.md`, `docs/commits/verification.md`. The candidate only updates review evidence; all code, schemas, profiles, and fixtures under test are committed base content.
+- Snapshot: `C:\Users\mhamz\Downloads\AgentHive-verify-20261219-W01A`; `git archive` export plus only those candidate documentation overlays. `backend.__file__` resolved inside the snapshot. Environment overrides for Python path, DB, profile, and Chroma were cleared.
+- Python 3.12.10 isolated venv: pytest 9.2.0, Ruff 0.17.3, Pydantic 2.14.1, SQLAlchemy 2.1.6, pycountry 26.2.16, python-dotenv 1.2.4, tzdata 2026.6.
+- `python -m pytest -q -p no:cacheprovider --confcutdir=tests/unit tests/unit/test_foundation.py tests/unit/test_seed_fixtures.py`: **14 passed**. `python -m ruff check backend/config.py backend/db/models.py scripts/seed_fixtures.py tests/unit/test_foundation.py tests/unit/test_seed_fixtures.py`: passed. `git diff --check`: passed.
+- First test launch loaded `tests/conftest.py` and failed because the focused environment did not include FastAPI; final scope explicitly excluded the integration conftest. The first isolated run lacked pinned tzdata; installed it and reran successfully.
+- Interpretation: tests confirm Profile A's PKR/resource-booking configuration and Profile B's USD/no-booking setup, strict generic profile validation, model constraints, and registered fixture references. These are synthetic data/contracts, not production service integrations or approved offers.
+- Limits: no migration/seeder integration run, full suite, PostgreSQL, browser, or remote CI. W01-A remains In progress pending owner review and explanation; no future work is complete. No application source changes were made.
+
 ## Arif W07/W08 safety and deployment-requirements review - 18 December 2026
 
 The requested scope cutoff is 17 December 2026; verification was performed after
@@ -365,3 +376,14 @@ PostgreSQL, container builds, hosted providers and deployment were not tested.
 
 W01-B still needs teammate agreement and W04-A still needs team confirmation for the
 pre-existing schema. No tasks after the 17 December cutoff are claimed complete.
+
+## Shizza W04-W08 catch-up candidate - 19 December 2026
+
+- Base: committed `origin/main` at `b99c3f120449b24444a2b19f8dcab5483653c708`; branch `shizza/w01-profile-carryover`. Confirmed B03 `d0fdb58`, B04 `311eef5`, B05 `9c5257d`, B06 `80dd7d5`, and W06 task-contract commit `34cbae5` as ancestors.
+- Exact candidate paths: `backend/agents/workflow.py`, `tests/test_workflow.py`, `docs/learning/worker-rag-interfaces.md`, `docs/meetings/README.md`, `docs/planning/submission-checklist.md`, `docs/report/02-literature-review.md`, `docs/report/03-feasibility-analysis.md`, `docs/report/references.md`, `docs/report/sdg-alignment.md`, `shizza-progress.md`, `docs/VERIFICATION.md`, and this record. `backend/agents/workflow.py` SHA-256: `DD07DAB31382126F6DA5BA0B64729BC4C3388E06A12E4E2787287FE1ADC9CC60`; `tests/test_workflow.py` SHA-256: `28425E761E67C5430E90D7DD1EA650BB1E05B14B8A01D2DBA9379D124F1195AD`.
+- Clean snapshot: `C:\Users\mhamz\Downloads\AgentHive-verify-20261219-W04-W08`, produced by `git archive HEAD` and overlays of only the listed candidate paths. Import check resolved `backend` inside the snapshot. Environment overrides for Python path, DB, profile, retrieval index and model credentials were cleared.
+- Environment and checks: Python 3.14.0; `python -m pytest -q -p no:cacheprovider` passed (**112 passed**, 14 third-party deprecation warnings); `ruff check backend/agents/workflow.py tests/test_workflow.py` passed. `scripts/check_repository.py` and `git diff --check` passed in the working Git checkout. The repository checker cannot run in an archive snapshot without Git metadata.
+- Source/test scope: scheduling no longer waits for support when sales is absent; the sales dependency is retained when sales eligibility is required. Added integration coverage for the canonical catalog-backed proposal shape and for no write before confirmation, plus a barrier-based test proving independent support and scheduling overlap. The existing committed sales worker/read adapters and quote-materialization flow were reviewed, not claimed as Shizza-authored.
+- Documentation scope: initial assistant-assisted literature comparison and source records; evidence-gap note for missing meeting minutes; labelled workload/token scenarios; candidate SDG evidence needs. No official SDG mapping or schedule change is claimed.
+- Limits: SQLite synthetic fixtures, deterministic demo provider and lexical retrieval only. No live service/provider, PostgreSQL, browser, deployment or remote CI. W06-B remains blocked because no actual notes were provided; Shizza acknowledged reviewing this candidate on 2026-12-19, but explain-back remains pending. No cost, usage, meeting, attendance, supervisor response, or institutional impact is claimed.
+- Publication: unstaged, uncommitted, and not pushed.

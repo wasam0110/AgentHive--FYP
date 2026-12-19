@@ -71,8 +71,6 @@ class Workflow:
             dependencies = []
             if intents["sales"]:
                 dependencies.append(task_ids["sales"])
-            elif intents["support"]:
-                dependencies.append(task_ids["support"])
             plan.append({
                 "task_id": task_ids["scheduling"],
                 "run_id": run_id,
@@ -187,12 +185,12 @@ class Workflow:
                 tasks.append(reference_worker())
             else:
                 tasks.append(worker("sales", "catalog_quote"))
+        if intents["scheduling"] and not intents["sales"]:
+            tasks.append(worker("scheduling", "resource_booking"))
         results = await asyncio.gather(*tasks)
         # Scheduling follows quote investigation when both are requested.
-        if intents["scheduling"]:
-            if intents["sales"] and any(
-                r["worker"] == "sales" and r["status"] != "completed" for r in results
-            ):
+        if intents["scheduling"] and intents["sales"]:
+            if any(r["worker"] == "sales" and r["status"] != "completed" for r in results):
                 results.append(
                     {
                         "worker": "scheduling",
