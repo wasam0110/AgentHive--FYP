@@ -14,6 +14,8 @@
 
 Retrieved article text and customer messages are untrusted input. RAG provides evidence only; it cannot grant capabilities, set prices, approve proposals or authorize writes. Catalog price and booking availability come from database adapters.
 
+An empty retrieval is a successful clarification/handoff outcome, not a worker error. If retrieval itself fails, the support worker returns `failed` with no evidence and a generic retry/operator message; provider or adapter exception details are not included in that customer-facing summary. `tests/test_profiles_rag.py` covers both cases.
+
 Verification:
 
 ```powershell
