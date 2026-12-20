@@ -104,3 +104,19 @@ GitHub push run `43750137494` and pull-request run `43750314776` both succeeded.
 - Literature notes summarize Lewis et al. (2020), Yao et al. (2023), and Wu et al. (2023) after reviewing their HTML text; official UN Goal 8, 9 and 16 pages were checked for candidate SDG evidence needs. Shizza acknowledged reviewing the candidate on 2026-12-19; source-level verification and supervisor review remain pending.
 - Limits: no actual meeting notes were supplied; W06-B remains blocked. Candidate SDGs are unapproved; no coordinator rubric, provider rates, deployment target, exam schedule or official submission date was supplied. No meetings, attendance, costs, usage, supervisor decisions, or project impact were invented. No live model/provider, real business, PostgreSQL, frontend/browser, or remote CI was tested. Earlier W01-W03 items remain unchanged and pending owner review.
 - Nothing was staged, committed, or pushed.
+
+## Wasam W07-W08 RAG and worker-integration verification - 20 December 2026
+
+- Base: synced `main` at `f82dcb7ae02269630cb8859e9fe668b89dcb9488`.
+- W07: reviewed source-backed and empty-evidence support responses, then added a retrieval-exception regression test. It asserts the worker reports failure with no evidence and does not place exception details in the customer-facing summary. Updated `docs/learning/worker-rag-interfaces.md` to document this distinction.
+- W08: reviewed the existing read-only specialist adapters and quote-materialization boundary. Existing integration tests verify support/sales overlap, scheduling waiting on sales when coupled, and support/scheduling overlap when no sales task exists. The adapter implementation is pre-existing shared work; this entry records review/verification rather than claiming new adapter authorship.
+- Environment and checks: temporary Python 3.12.10 virtual environment using pinned `requirements.txt`; `python -m pytest -q -p no:cacheprovider tests/test_profiles_rag.py tests/test_workflow.py tests/unit/test_worker_rag_contracts.py` passed (**25 passed**). Focused Ruff passed for the workflow, provider, read adapters, retriever, and these test modules.
+- Limits: isolated SQLite/temporary retrieval fixtures only; no live provider, PostgreSQL, browser journey, full test suite, or remote CI run. The changes were AI-assisted; owner review and explain-back remain pending.
+
+## Follow-up full technical suite verification - 20 December 2026
+
+- Base: synced `main` at `f82dcb7ae02269630cb8859e9fe668b89dcb9488` with the local W07 retrieval-failure test and architecture-note update.
+- Ran `python -m pytest -q -p no:cacheprovider` under Python 3.12.10 with pinned repository requirements: **113 passed**. The count includes the uncommitted W07 regression test and is not the GitHub-main test count.
+- Full-repository Ruff, `scripts/check_repository.py`, and `git diff --check` passed.
+- Test environment cleared `PYTHONPATH`, `TEST_DATABASE_URL`, `DATABASE_URL`, `BUSINESS_PROFILE`, `CHROMA_PATH`, `MODEL_URL`, and `MODEL_KEY`; test fixtures used temporary SQLite and retrieval paths. No live provider, PostgreSQL, browser journey, or remote CI was used.
+- This AI-assisted verification was requested by Wasam. It does not establish Shizza authorship, explain-back, attendance, or supervisor review. The W06-B meeting-note blocker and owner review items remain open.

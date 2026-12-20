@@ -114,6 +114,19 @@ def test_support_worker_escalates_when_retrieval_has_no_guidance(env):
     assert "an operator can help." in result["summary"]
 
 
+def test_support_worker_reports_retrieval_failure_without_leaking_details(env):
+    class BrokenRetriever:
+        def search(self, _query):
+            raise RuntimeError("Bearer top-secret-provider-key")
+
+    result = run_support(env, BrokenRetriever())
+
+    assert result["status"] == "failed"
+    assert result["evidence"] == []
+    assert result["summary"] == "Support could not complete. Please retry or contact an operator."
+    assert "top-secret-provider-key" not in result["summary"]
+
+
 def test_trace_redaction_preserves_nonsecret_evidence():
     clean = redact(
         {"token": "abc", "text": "api_key=abcdef person@example.test Bearer xyz", "source_id": "quotes:0"}
