@@ -387,3 +387,14 @@ pre-existing schema. No tasks after the 17 December cutoff are claimed complete.
 - Documentation scope: initial assistant-assisted literature comparison and source records; evidence-gap note for missing meeting minutes; labelled workload/token scenarios; candidate SDG evidence needs. No official SDG mapping or schedule change is claimed.
 - Limits: SQLite synthetic fixtures, deterministic demo provider and lexical retrieval only. No live service/provider, PostgreSQL, browser, deployment or remote CI. W06-B remains blocked because no actual notes were provided; Shizza acknowledged reviewing this candidate on 2026-12-19, but explain-back remains pending. No cost, usage, meeting, attendance, supervisor response, or institutional impact is claimed.
 - Publication: unstaged, uncommitted, and not pushed.
+
+## Arif W09-A workflow/data revalidation review - 22 December 2026
+
+- Base: latest committed `origin/main` at `4a3ddba887121498989bc866237b4d3205cfbbd2`; clean branch `arif/dec22-revalidation`.
+- Scope: reviewed the existing profile-scoped reference adapters, workflow calls, quote service and approval validation. Workers read catalog/appointment records from the configured synthetic business database; customer confirmation and administrator approval recalculate canonical terms and block stale data. This verifies the repository's synthetic prototype path, not an external production integration. No source implementation is claimed as new Arif-authored work.
+- Focused check: `.\.venv\Scripts\python.exe -m pytest -q tests\test_workflow.py tests\test_approvals.py tests\test_reference_offers.py tests\unit\test_quote_service.py` — **54 passed**.
+- Full check: `.\.venv\Scripts\python.exe -m pytest -q` — **113 passed**.
+- Quality checks: `.\.venv\Scripts\python.exe -m ruff check backend scripts tests` — passed; `.\.venv\Scripts\python.exe scripts\check_repository.py` — passed.
+- Clean-snapshot check: exported a detached worktree from committed `4a3ddba887121498989bc866237b4d3205cfbbd2` and overlaid only `Arif-progress.md` and this verification record. `backend.__file__` resolved inside the snapshot; full suite **113 passed**, Ruff passed, `scripts/check_repository.py` passed, and `git diff --check` passed. The same final documentation overlay was rerun after recording these results.
+- Limits: SQLite/API tests and deterministic fake-adapter unit tests only; no PostgreSQL, external live provider/business adapter, production mutation or remote CI was exercised. W09-B, scheduled for 24 December, and later tasks are not claimed complete.
+- Candidate files: `Arif-progress.md` and this verification record only; unstaged, uncommitted and not pushed.
