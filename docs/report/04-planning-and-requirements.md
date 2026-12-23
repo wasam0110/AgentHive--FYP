@@ -83,6 +83,18 @@ records, then checks the authenticated overview response against those model
 values. This is test-database verification only; it does not establish a
 connected frontend or production-data integration.
 
+### 4.2.4 API-to-fixture verification and frontend handoff (W09)
+
+The W09 implementation brief maps the planned frontend to current REST
+endpoints, request behavior, consent/approval boundaries, and accessibility
+requirements. OpenAPI fixture-contract checks and fixture-driven support/quote,
+rejection, and expiry tests passed as part of a 40-test focused suite in a
+disposable Python 3.12 Docker environment using synthetic SQLite data. This
+verifies backend/API behavior only, not a connected frontend, browser journey,
+or production integration. The clarification/follow-up flow remains a
+documented backend gap. See the
+[W09 implementation brief and test plan](../frontend-W09-implementation-brief.md).
+
 ## 4.3 Existing system study
 
 ### 4.3.1 Overview
