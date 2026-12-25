@@ -120,3 +120,9 @@ Validate business profiles at startup; route only enabled capabilities; load the
 ## Implementation evidence - shared foundation, 4 November 2026
 
 B01 implements validated business-profile inputs, strict request/intake schemas and relational storage with foreign-key and uniqueness constraints. These structures support later account, conversation and controlled-action modules. Schema availability alone does not implement authentication, worker execution, consent or approval. The foundation is checked in isolation from the uncommitted application; see docs/commits/verification.md for observed results. Human review and supervisor acceptance remain pending.
+
+## Persisted approval recovery verification - W09, 25 December 2026
+
+The existing backend stores the completed worker outcome in the run checkpoint and persists proposals, decisions, messages and traces before the workflow waits for a customer or administrator. A new regression test creates a fresh app instance while the proposal awaits customer consent, records consent, then creates a second app instance while it awaits administrator approval. It verifies that approval completes from persisted state, the original worker checkpoint and traces remain available, and replaying the approval returns the same receipt without creating a second service request.
+
+This is verification of an existing database-backed recovery path, not a new production feature or a connected browser demonstration. Using Python 3.12.10 with the repository-pinned dependencies, the focused workflow and approval suites passed (21 tests), the full suite passed (113 tests), and full-repository Ruff passed on 25 December 2026. Tests used deterministic fixtures and synthetic SQLite; live provider, PostgreSQL, browser journey, and remote CI remain unverified.

@@ -2,11 +2,21 @@ from fastapi.testclient import TestClient
 import asyncio
 
 from sqlalchemy import select, func
-from backend.db.models import Booking, CatalogItem, Run, Message, ServiceRequest, Ticket
+from backend.db.models import (
+    Booking,
+    CatalogItem,
+    Decision,
+    Message,
+    Receipt,
+    Run,
+    ServiceRequest,
+    Ticket,
+    Trace,
+)
 from backend.main import create_app
 from backend.services.jobs import claim
 from backend.tools import reference
-from conftest import new_conversation, send, run_job, proposal, consent, approve
+from conftest import new_conversation, send, run_job, proposal, approve
 
 
 def test_supervisor_builds_dependency_aware_fake_task_plan(env):
@@ -161,16 +171,77 @@ def test_expired_worker_lease_can_recover_without_duplicate_message(env):
         )
 
 
-def test_pending_approval_survives_new_app_instance(env):
+def test_pending_approval_resumes_after_restart_without_losing_completed_work(env):
     p = proposal(env)
-    consent(env, p)
-    app = create_app(env.settings, env.app.state.retriever)
-    client = TestClient(app)
-    client.cookies.update(env.client.cookies)
-    client.headers.update(env.client.headers)
-    assert client.get(f"/api/v1/conversations/{p['conversation_id']}").json()["status"] == "waiting_admin"
-    assert approve(env, p, client=client).status_code == 200
-    app.state.engine.dispose()
+    with env.factory() as db:
+        run = db.get(Run, p["run_id"])
+        checkpoint = run.checkpoint
+        assert run.status == "completed"
+        assert run.attempts == 1
+        assert {result["worker"] for result in checkpoint["results"]} >= {"support", "sales"}
+
+    customer = env.login("customer")
+    apps = []
+    try:
+        customer_app = create_app(env.settings, env.app.state.retriever)
+        apps.append(customer_app)
+        with TestClient(customer_app) as client:
+            client.cookies.update(customer.cookies)
+            client.headers.update(customer.headers)
+            detail = client.get(f"/api/v1/conversations/{p['conversation_id']}").json()
+            assert detail["status"] == "waiting_customer"
+            assert detail["proposals"][0]["status"] == "awaiting_customer"
+            consent_result = client.post(
+                f"/api/v1/proposals/{p['id']}/confirmation",
+                json={"version": p["version"], "approved": True},
+            )
+            assert consent_result.status_code == 200, consent_result.text
+            detail = client.get(f"/api/v1/conversations/{p['conversation_id']}").json()
+            assert detail["status"] == "waiting_admin"
+            assert detail["proposals"][0]["status"] == "awaiting_admin"
+
+        admin_app = create_app(env.settings, env.app.state.retriever)
+        apps.append(admin_app)
+        with TestClient(admin_app) as client:
+            client.cookies.update(env.client.cookies)
+            client.headers.update(env.client.headers)
+            detail = client.get(f"/api/v1/conversations/{p['conversation_id']}").json()
+            assert detail["status"] == "waiting_admin"
+            assert detail["messages"][-1]["content"].startswith(
+                "Customer accepted the exact offer."
+            )
+
+            result = approve(env, p, client=client)
+            assert result.status_code == 200, result.text
+            replay = approve(env, p, client=client)
+            assert replay.status_code == 200, replay.text
+            assert replay.json()["replayed"] is True
+
+            recovered = client.get(f"/api/v1/conversations/{p['conversation_id']}").json()
+            assert recovered["status"] == "completed"
+            assert recovered["proposals"][0]["status"] == "succeeded"
+            assert recovered["proposals"][0]["receipt"]["id"] == result.json()["receipt"]["id"]
+            assert len(recovered["messages"]) == 4
+
+        with env.factory() as db:
+            run = db.get(Run, p["run_id"])
+            assert run.checkpoint == checkpoint
+            assert run.attempts == 1
+            assert db.scalar(select(func.count()).select_from(ServiceRequest)) == 1
+            assert db.scalar(select(func.count()).select_from(Receipt)) == 1
+            assert db.scalar(select(func.count()).select_from(Decision)) == 2
+            agents = list(
+                db.scalars(
+                    select(Trace.agent).where(Trace.conversation_id == p["conversation_id"])
+                )
+            )
+            assert agents.count("support") == 1
+            assert agents.count("sales") == 1
+            assert "policy" in agents and "executor" in agents
+    finally:
+        customer.close()
+        for app in apps:
+            app.state.engine.dispose()
 
 
 def test_provider_failure_is_not_success(env, monkeypatch):
